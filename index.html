@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CHROMAWORLD — Art Collective</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=Space+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --yellow: #FFE600;
+      --pink: #FF2D78;
+      --cyan: #00F5FF;
+      --orange: #FF6B2B;
+      --green: #00FF87;
+      --black: #0A0A0A;
+      --white: #F5F0E8;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    #cursor {
+      width: 20px; height: 20px;
+      border: 2px solid var(--yellow);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, background 0.2s, width 0.2s, height 0.2s;
+      mix-blend-mode: difference;
+    }
+    #cursor.hovered {
+      width: 48px; height: 48px;
+      background: var(--yellow);
+    }
+    #cursor-dot {
+      width: 5px; height: 5px;
+      background: var(--yellow);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2.5rem;
+      mix-blend-mode: difference;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.1em;
+      color: var(--yellow);
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--yellow); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 6rem 2rem 2rem;
+    }
+
+    .hero-bg-blobs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: blobFloat 8s ease-in-out infinite;
+    }
+    .blob-1 { width: 500px; height: 500px; background: var(--pink); top: -100px; left: -150px; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: var(--cyan); top: 30%; right: -100px; animation-delay: -3s; }
+    .blob-3 { width: 350px; height: 350px; background: var(--yellow); bottom: -80px; left: 30%; animation-delay: -5s; }
+
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.97); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 1000px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s forwards 0.3s;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 15vw, 13rem);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.9s forwards 0.5s;
+    }
+    .hero-title .line-color-1 { color: var(--yellow); }
+    .hero-title .line-color-2 {
+      -webkit-text-stroke: 2px var(--pink);
+      color: transparent;
+    }
+    .hero-title .line-color-3 { color: var(--cyan); }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: rgba(245,240,232,0.65);
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.9s forwards 0.7s;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.9s forwards 0.9s;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 1rem 2rem;
+      border: 2px solid;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary {
+      background: var(--yellow);
+      color: var(--black);
+      border-color: var(--yellow);
+    }
+    .btn-primary:hover { background: transparent; color: var(--yellow); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--white);
+      border-color: var(--white);
+    }
+    .btn-ghost:hover { background: var(--white); color: var(--black); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      background: var(--pink);
+      overflow: hidden;
+      padding: 1rem 0;
+      transform: rotate(-1.5deg) scaleX(1.05);
+      margin: 0 -20px;
+      position: relative;
+      z-index: 3;
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+      color: var(--black);
+      padding: 0 2rem;
+      flex-shrink: 0;
+    }
+    .marquee-item span { color: var(--yellow); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* GALLERY */
+    #gallery {
+      padding: 8rem 2.5rem;
+      position: relative;
+    }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 1;
+      margin-bottom: 4rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.2rem;
+    }
+
+    .card {
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      cursor: none;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card:hover { transform: scale(1.03) rotate(-0.5deg); z-index: 10; }
+    .card:hover .card-overlay { opacity: 1; }
+
+    .card-1 { grid-column: span 5; grid-row: span 2; }
+    .card-2 { grid-column: span 4; }
+    .card-3 { grid-column: span 3; }
+    .card-4 { grid-column: span 4; }
+    .card-5 { grid-column: span 3; }
+    .card-6 { grid-column: span 5; }
+    .card-7 { grid-column: span 7; }
+
+    .card-inner {
+      width: 100%;
+      aspect-ratio: 1/1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 4rem);
+      letter-spacing: 0.05em;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-1 .card-inner { aspect-ratio: auto; height: 100%; min-height: 380px; }
+    .card-7 .card-inner { aspect-ratio: 16/9; }
+
+    .c-yellow { background: var(--yellow); color: var(--black); }
+    .c-pink   { background: var(--pink);   color: var(--white); }
+    .c-cyan   { background: var(--cyan);   color: var(--black); }
+    .c-orange { background: var(--orange); color: var(--black); }
+    .c-green  { background: var(--green);  color: var(--black); }
+    .c-dark   { background: #1a1a2e;       color: var(--yellow); }
+    .c-stripe {
+      background: repeating-linear-gradient(
+        45deg,
+        var(--black) 0px,
+        var(--black) 10px,
+        #1e1e1e 10px,
+        #1e1e1e 20px
+      );
+      color: var(--yellow);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10,10,10,0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+      gap: 0.5rem;
+    }
+    .card-overlay-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      color: var(--yellow);
+      letter-spacing: 0.1em;
+    }
+    .card-overlay-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--white);
+      letter-spacing: 0.2em;
+      opacity: 0.7;
+    }
+
+    /* Decorative shapes inside cards */
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .shape-ring {
+      border: 12px solid currentColor;
+      background: transparent;
+    }
+    .shape-solid { background: currentColor; opacity: 0.2; }
+
+    /* ABOUT STRIP */
+    #about {
+      padding: 6rem 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      position: relative;
+    }
+    #about::before {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--pink), var(--cyan), var(--yellow));
+    }
+    .about-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 12vw, 10rem);
+      line-height: 1;
+      -webkit-text-stroke: 2px var(--yellow);
+      color: transparent;
+      opacity: 0.15;
+      position: absolute;
+      top: 4rem; right: 2rem;
+      pointer-events: none;
+    }
+    .about-text h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      line-height: 1.05;
+      margin-bottom: 1.5rem;
+    }
+    .about-text h2 em { color: var(--green); font-style: normal; }
+    .about-text p {
+      color: rgba(245,240,232,0.6);
+      line-height: 1.8;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .stat-box {
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-box::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 3px;
+      width: 100%;
+      background: var(--cyan);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .stat-box:hover::after { transform: scaleX(1); }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--yellow);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.5);
+      margin-top: 0.3rem;
+    }
+
+    /* COLORS SHOWCASE */
+    #colors {
+      padding: 6rem 2.5rem;
+      position: relative;
+    }
+    .color-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+    }
+    .color-chip {
+      flex: 1 1 120px;
+      height: 200px;
+      display: flex;
+      align-items: flex-end;
+      padding: 1rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      transition: flex 0.4s cubic-bezier(0.16,1,0.3,1), height 0.4s;
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+    }
+    .color-chip:hover {
+      flex: 3 1 120px;
+      height: 260px;
+    }
+    .chip-label { position: relative; z-index: 1; }
+    .chip-y { background: var(--yellow); color: var(--black); }
+    .chip-p { background: var(--pink);   color: var(--white); }
+    .chip-c { background: var(--cyan);   color: var(--black); }
+    .chip-o { background: var(--orange); color: var(--black); }
+    .chip-g { background: var(--green);  color: var(--black); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 3rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: gap;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--yellow);
+      letter-spacing: 0.1em;
+    }
+    .footer-copy {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: rgba(245,240,232,0.35);
+      letter-spacing: 0.15em;
+    }
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+    .footer-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: rgba(245,240,232,0.5);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--cyan); }
+
+    /* SCROLL REVEAL */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .card-1, .card-2, .card-3, .card-4, .card-5, .card-6, .card-7 {
+        grid-column: span 2;
+        grid-row: span 1;
+      }
+      #about { grid-template-columns: 1fr; gap: 3rem; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+      footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-dot"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">CHROMA</div>
+    <ul class="nav-links">
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#colors">Palette</a></li>
+      <li><a href="#" class="btn btn-primary" style="padding:0.5rem 1.2rem;">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">✦ Creative Art Collective — Est. 2024</p>
+      <h1 class="hero-title">
+        <div class="line-color-1">COLOR</div>
+        <div class="line-color-2">IS LIFE</div>
+        <div class="line-color-3">ITSELF</div>
+      </h1>
+      <p class="hero-desc">We make bold, unapologetic art that punches through screens and gets stuck in your brain forever.</p>
+      <div class="hero-cta">
+        <a href="#gallery" class="btn btn-primary">Explore Work</a>
+        <a href="#about" class="btn btn-ghost">Our Story</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marqueeTrack">
+      <span class="marquee-item">ART <span>★</span></span>
+      <span class="marquee-item">COLOR <span>★</span></span>
+      <span class="marquee-item">DESIGN <span>★</span></span>
+      <span class="marquee-item">BOLD <span>★</span></span>
+      <span class="marquee-item">PLAYFUL <span>★</span></span>
+      <span class="marquee-item">VIVID <span>★</span></span>
+      <span class="marquee-item">FEARLESS <span>★</span></span>
+      <span class="marquee-item">CHROMA <span>★</span></span>
+      <span class="marquee-item">ART <span>★</span></span>
+      <span class="marquee-item">COLOR <span>★</span></span>
+      <span class="marquee-item">DESIGN <span>★</span></span>
+      <span class="marquee-item">BOLD <span>★</span></span>
+      <span class="marquee-item">PLAYFUL <span>★</span></span>
+      <span class="marquee-item">VIVID <span>★</span></span>
+      <span class="marquee-item">FEARLESS <span>★</span></span>
+      <span class="marquee-item">CHROMA <span>★</span></span>
+    </div>
+  </div>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div style="max-width:1400px; margin:0 auto; padding: 8rem 0;">
+      <p class="section-label reveal">— Selected Works</p>
+      <h2 class="section-title reveal">THE<br><span style="color:var(--pink)">COLLECTION</span></h2>
+
+      <div class="gallery-grid">
+
+        <div class="card card-1 reveal">
+          <div class="card-inner c-yellow">
+            <div style="position:absolute;top:10%;right:10%;width:200px;height:200px;border:20px solid rgba(0,0,0,0.15);border-radius:50%;"></div>
+            <div style="position:absolute;bottom:15%;left:10%;width:120px;height:120px;background:rgba(0,0,0,0.1);border-radius:50%;"></div>
+            <span style="position:relative;z-index:2;text-align:center;padding:1rem;">SOLSTICE<br>No. 01</span>
+          </div>
+          <div class="card-overlay">
+            <div class="card-overlay-title">Solstice No.01</div>
+            <div class="card-overlay-tag">Mixed Media · 2024</div>
+          </div>
+        </div>
+
+        <div class="card card-2 reveal" style="transition-delay:0.1s">
+          <div class="card-inner c-pink">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,0.07) 0px,rgba(255,255,255,0.07) 2px,transparent 2px,transparent 20px);"></div>
+            <span style="position:relative;z-index:2;font-size:1.8rem;">PULSE</span>
+          </div>
+          <div class="card-overlay">
+            <div class="card-overlay-title">Pulse</div>
+            <div class="card-overlay-tag">Digital · 2024</div>
+          </div>
+        </div>
+
+        <div class="card card-3 reveal" style="transition-delay:0.15s">
+          <div class="card-inner c-dark">
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80%;height:80%;border:2px solid var(--yellow);opacity:0.4;"></div>
+            <span style="position:relative;z-index:2;font-size:1.4rem;">VOID ✦</span>
+          </div>
+          <div class="card-overlay">
+            <div class="card-overlay-title">Void ✦</div>
+            <div class="card-overlay-tag">Oil · 2024</div>
+          </div>
+        </div>
+
+        <div class="card card-4 reveal" style="transition-delay:0.2s">
+          <div class="card-inner c-cyan">
+            <div style="position:absolute;bottom:-20px;left:-20px;width:150px;height:150px;background:rgba(0,0,0,0.1);border-radius:50%;"></div>
+            <span style="position:relative;z-index:2;">WAVE 04</span>
+          </div>
+          <div class="card-overlay">
+            <div class="card-overlay-title">Wave 04</div>
+            <div class="card-overlay-tag">Acrylic · 2024</div>
+          </div>
+        </div>
+
+        <div class="card card-5 reveal" style="transition-delay:0.25s">
+          <div class="card-inner c-orange">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(60deg,rgba(255,255,255,0.08) 0px,rgba(255,255,255,0.08) 3px,transparent 3px,transparent 16px);"></div>
+            <span style="position:relative;z-index:2;font-size:1.2rem;">BLAZE</span>
+          </div>
+          <div class="card-overlay">
+            <div class="card-overlay-title">Blaze</div>
+            <div class="card-overlay-tag">Print · 2024</div>
+          </div>
+        </div>
+
+        <div class="card card-6 reveal" style="transition-delay:0.3s">
+          <div class="card-inner c-green" style="aspect-ratio:16/9;">
+            <div style="position:absolute;top:50%;left:30%;transform:translate(-50%,-50%);width:100px;height:100px;background:rgba(0,0,0,0.15);transform:rotate(45deg);"></div>
+            <span style="position:relative;z-index:2;">TERRAIN</span>
+          </div>
+          <div class="card-overlay">
+            <div class="card-overlay-title">Terrain</div>
+            <div class="card-overlay-tag">Installation · 2024</div>
+          </div>
+        </div>
+
+        <div class="card card-7 reveal" style="transition-delay:0.35s">
+          <div class="card-inner c-stripe">
+            <span style="position:relative;z-index:2;font-size:clamp(1.5rem,4vw,3.5rem);">CHROMAWORLD ★ 2024</span>
+          </div>
+          <div class="card-overlay">
+            <div class="card-overlay-title">Chromaworld</div>
+            <div class="card-overlay-tag">Series · 2024</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-text reveal">
+      <p class="section-label">— Our Manifesto</p>
+      <h2>Art Should<br>Make You <em>Feel</em><br>Something</h2>
+      <p>We're a collective of artists, designers, and makers obsessed with pushing color and form to their absolute limits. No beige. No apologies.</p>
+      <p>Every piece is a conversation between chaos and intention — born from a belief that the world needs more visual courage.</p>
+      <a href="#gallery" class="btn btn-primary" style="margin-top:1.5rem;display:inline-block;">See Our Work</a>
+    </div>
+    <div class="about-stats reveal" style="transition-delay:0.2s;">
+      <div class="stat-box">
+        <div class="stat-num">247</div>
+        <div class="stat-label">Pieces Created</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">38</div>
+        <div class="stat-label">Exhibitions</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Artists</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">5★</div>
+        <div class="stat-label">Avg Rating</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PALETTE -->
+  <section id="colors">
+    <div style="max-width:1400px;margin:0 auto;">
+      <p class="section-label reveal">— Color DNA</p>
+      <h2 class="section-title reveal">OUR<br><span style="color:var(--cyan)">PALETTE</span></h2>
+      <div class="color-row reveal" style="transition-delay:0.2s;">
+        <div class="color-chip chip-y"><span class="chip-label">SOLAR<br>#FFE600</span></div>
+        <div class="color-chip chip-p"><span class="chip-label">NEON<br>ROSE<br>#FF2D78</span></div>
+        <div class="color-chip chip-c"><span class="chip-label">ARCTIC<br>#00F5FF</span></div>
+        <div class="color-chip chip-o"><span class="chip-label">EMBER<br>#FF6B2B</span></div>
+        <div class="color-chip chip-g"><span class="chip-label">ACID<br>MINT<br>#00FF87</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">CHROMA</div>
+    <ul class="footer-links">
+      <li><a href="#">Instagram</a></li>
+      <li><a href="#">Twitter</a></li>
+      <li><a href="#">Behance</a></li>
+    </ul>
+    <p class="footer-copy">© 2024 Chromaworld. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // CURSOR
+    const cursor = document.getElementById('cursor');
+    const dot = document.getElementById('cursor-dot');
+    let mx = 0, my = 0, cx = 0, cy = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px';
+      dot.style.top  = my + 'px';
+    });
+
+    function animateCursor() {
+      cx += (mx - cx) * 0.12;
+      cy += (my - cy) * 0.12;
+      cursor.style.left = cx + 'px';
+      cursor.style.top  = cy + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll('a, button, .card, .color-chip, .stat-box').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+    });
+
+    // SCROLL REVEAL
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => observer.observe(r));
+
+    // TILT on cards
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width  - 0.5;
+        const y = (e.clientY - rect.top)  / rect.height - 0.5;
+        card.style.transform = `perspective(600px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) scale(1.04)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // COUNT-UP ANIMATION
+    const countEls = document.querySelectorAll('.stat-num');
+    const countObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        const raw = el.textContent;
+        const num = parseInt(raw);
+        if (isNaN(num)) return;
+        const suffix = raw.replace(/[0-9]/g, '');
+        let start = 0;
+        const step = () => {
+          start += Math.ceil(num / 40);
+          if (start >= num) { el.textContent = num + suffix; return; }
+          el.textContent = start + suffix;
+          requestAnimationFrame(step);
+        };
+        step();
+        countObs.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    countEls.forEach(el => countObs.observe(el));
+  </script>
+</body>
+</html>
